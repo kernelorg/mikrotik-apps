@@ -22,6 +22,7 @@
 | Имя | Образ | Архитектуры | Порты |
 |-----|-------|-------------|-------|
 | `mosquitto-go-auth` | `ghcr.io/kernelorg/mosquitto-go-auth-radius:<последний релиз>` | arm64 | 1883 MQTT, 9001 MQTT/WebSockets, 8883 MQTT/TLS (выключен по умолчанию) |
+| `yggdrasil` | `ghcr.io/kernelorg/mikrotik-yggdrasil:<последний релиз>` | arm64, arm, x86 | 9001/tcp входящие пиры (выключены по умолчанию) |
 
 ### mosquitto-go-auth
 
@@ -51,6 +52,22 @@
 
 Для TLS на 8883 положите `ca.crt`, `server.crt`, `server.key` в том `certs`
 приложения и раскомментируйте блок `listener 8883` в конфиге `listeners_conf`.
+
+### yggdrasil
+
+Нода mesh-сети [Yggdrasil](https://yggdrasil-network.github.io/). Образ собирается
+из upstream-релизов в [kernelorg/mikrotik-yggdrasil](https://github.com/kernelorg/mikrotik-yggdrasil),
+версия совпадает с версией Yggdrasil.
+
+Перед запуском откройте YAML приложения (`/app/edit yggdrasil yaml` или WebFig)
+и впишите хотя бы один адрес в `Peers` блока `yggdrasil_conf`
+(список: <https://publicpeers.neilalexander.dev/>). Ключ ноды создаётся при первом
+старте в томе `data` (`private.pem`), от него зависят адрес `2xx:…` и подсеть
+`3xx:…::/64`. Их видно в логе контейнера.
+
+Как сделать сеть `200::/7` доступной с роутера и из LAN (маршрут через контейнер,
+раздача `3xx::/64`, firewall), описано в README mikrotik-yggdrasil, раздел
+«Доступ к сети Yggdrasil с роутера и из LAN».
 
 ## Устройство репозитория
 

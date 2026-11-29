@@ -1,0 +1,66 @@
+# Приложение: Yggdrasil mesh-сеть (kernelorg/mikrotik-yggdrasil).
+# Плейсхолдер {{version}} заменяется скриптом scripts/build.py на тег
+# последнего релиза kernelorg/mikrotik-yggdrasil (см. sources.yaml).
+name: yggdrasil
+descr: Yggdrasil end-to-end encrypted IPv6 mesh network node. Gets a stable 200::/7 address and a 300::/64 subnet from its key (kept in the data volume). Add peers in the config before starting. TCP 9001 is mapped for optional inbound peering.
+page: https://github.com/kernelorg/mikrotik-yggdrasil
+category: networking
+icon: https://yggdrasil-network.github.io/assets/images/logo.svg
+default-credentials: ""
+auto-update: false
+supported-archs:
+  - arm64
+  - arm
+  - x86
+
+configs:
+  # Конфиг Yggdrasil (HJSON). Ключ ноды лежит в томе data (private.pem):
+  # создаётся при первом старте, от него зависит адрес. Не удаляйте том.
+  yggdrasil_conf:
+    content: |
+      {
+        PrivateKeyPath: /var/lib/yggdrasil/private.pem
+
+        # Исходящие пиры: https://publicpeers.neilalexander.dev/
+        # Нужен хотя бы один, иначе нода ни к кому не подключится.
+        Peers: [
+          # tls://ygg-tw.lxak.net:443
+          # tls://cowgl.tech:1337
+        ]
+
+        # Входящие пиры. Раскомментируйте и пробросьте порт 9001/tcp,
+        # если хотите, чтобы к вам подключались.
+        Listen: [
+          # tls://0.0.0.0:9001
+        ]
+
+        # Разрешить входящие только от этих публичных ключей (пусто = всем).
+        AllowedPublicKeys: []
+
+        # На мосту контейнеров соседей нет, multicast-поиск выключен.
+        MulticastInterfaces: []
+
+        IfName: auto
+        IfMTU: 65535
+        NodeInfoPrivacy: true
+        NodeInfo: {}
+      }
+
+services:
+  yggdrasil:
+    image: ghcr.io/kernelorg/mikrotik-yggdrasil:{{version}}
+    container_name: yggdrasil
+    restart: unless-stopped
+    ports:
+      - 9001:9001:yggdrasil
+    environment:
+      # 1 = включить net.ipv6.conf.all.forwarding (маршрутизация 300::/64 в LAN)
+      YGG_IPV6_FORWARDING: "1"
+      YGG_LOGLEVEL: info
+    volumes:
+      # private.pem: ключ ноды, сохраняется между обновлениями образа.
+      - data:/var/lib/yggdrasil
+    configs:
+      - source: yggdrasil_conf
+        target: /etc/yggdrasil/yggdrasil.conf
+        mode: 0644

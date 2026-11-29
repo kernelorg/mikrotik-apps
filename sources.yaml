@@ -12,3 +12,8 @@ apps:
     image: ghcr.io/kernelorg/mosquitto-go-auth-radius
     tag: "{version}"
     archs: [arm64]
+  - file: apps/yggdrasil.yaml
+    release: kernelorg/mikrotik-yggdrasil
+    image: ghcr.io/kernelorg/mikrotik-yggdrasil
+    tag: "{version}"
+    archs: [arm64, armv7, amd64]
