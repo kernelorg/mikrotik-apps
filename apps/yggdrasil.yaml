@@ -2,7 +2,7 @@
 # Плейсхолдер {{version}} заменяется скриптом scripts/build.py на тег
 # последнего релиза kernelorg/mikrotik-yggdrasil (см. sources.yaml).
 name: yggdrasil
-descr: Yggdrasil end-to-end encrypted IPv6 mesh network node. Gets a stable 200::/7 address and a 300::/64 subnet from its key (kept in the data volume). Add peers in the config before starting. TCP 9001 is mapped for optional inbound peering.
+descr: Yggdrasil end-to-end encrypted IPv6 mesh network node. Gets a stable 200::/7 address and a 300::/64 subnet from its key (kept in the data volume). Set peers in the YGG_PEERS environment variable (space-separated). TCP 9001 is mapped for optional inbound peering.
 page: https://github.com/kernelorg/mikrotik-yggdrasil
 category: networking
 icon: https://yggdrasil-network.github.io/assets/images/logo.svg
@@ -21,12 +21,9 @@ configs:
       {
         PrivateKeyPath: /var/lib/yggdrasil/private.pem
 
-        # Исходящие пиры: https://publicpeers.neilalexander.dev/
-        # Нужен хотя бы один, иначе нода ни к кому не подключится.
-        Peers: [
-          # tls://ygg-tw.lxak.net:443
-          # tls://cowgl.tech:1337
-        ]
+        # Исходящие пиры. Проще задать их переменной YGG_PEERS (она
+        # заменяет этот список), чем править конфиг здесь.
+        Peers: []
 
         # Входящие пиры. Раскомментируйте и пробросьте порт 9001/tcp,
         # если хотите, чтобы к вам подключались.
@@ -54,6 +51,9 @@ services:
     ports:
       - 9001:9001:yggdrasil
     environment:
+      # Пиры через пробел (не через запятую), заменяют Peers из конфига.
+      # Список: https://publicpeers.neilalexander.dev/
+      YGG_PEERS: "tls://yggdrasil.neilalexander.dev:64648 tls://ygg2.mk16.de:1338"
       # 1 = включить net.ipv6.conf.all.forwarding (маршрутизация 300::/64 в LAN)
       YGG_IPV6_FORWARDING: "1"
       YGG_LOGLEVEL: info

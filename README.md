@@ -59,9 +59,15 @@
 из upstream-релизов в [kernelorg/mikrotik-yggdrasil](https://github.com/kernelorg/mikrotik-yggdrasil),
 версия совпадает с версией Yggdrasil.
 
-Перед запуском откройте YAML приложения (`/app/edit yggdrasil yaml` или WebFig)
-и впишите хотя бы один адрес в `Peers` блока `yggdrasil_conf`
-(список: <https://publicpeers.neilalexander.dev/>). Ключ ноды создаётся при первом
+Пиры задаются переменной `YGG_PEERS`, через пробел. По умолчанию там два
+публичных европейских пира. Свои можно выбрать на
+<https://publicpeers.neilalexander.dev/> и поменять так:
+
+```
+/app/set yggdrasil environment="yggdrasil:YGG_PEERS=tls://host1:port tls://host2:port"
+```
+
+Ключ ноды создаётся при первом
 старте в томе `data` (`private.pem`), от него зависят адрес `2xx:…` и подсеть
 `3xx:…::/64`. Их видно в логе контейнера.
 
