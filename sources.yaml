@@ -17,3 +17,13 @@ apps:
     image: ghcr.io/kernelorg/mikrotik-yggdrasil
     tag: "{version}"
     archs: [arm64, armv7, amd64]
+  - file: apps/mycelium.yaml
+    release: kernelorg/mikrotik-mycelium
+    image: ghcr.io/kernelorg/mikrotik-mycelium
+    tag: "{version}"
+    archs: [arm64, armv7, amd64]
+  - file: apps/reticulum.yaml
+    release: kernelorg/mikrotik-reticulum
+    image: ghcr.io/kernelorg/mikrotik-reticulum
+    tag: "{version}"
+    archs: [arm64, armv7, amd64]

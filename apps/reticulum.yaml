@@ -1,0 +1,45 @@
+# Приложение: Reticulum, транспортный узел rnsd / LXMF propagation node
+# (kernelorg/mikrotik-reticulum). Плейсхолдер {{version}} заменяется скриптом
+# scripts/build.py на тег последнего релиза (см. sources.yaml).
+name: reticulum
+descr: Reticulum Network Stack transport node (rnsd) with optional LXMF propagation node (lxmd). Connects to public TCP entry points from RNS_PEERS and accepts LAN clients (Sideband, MeshChat, Nomad Network) on TCP 4242. Optional LoRa via RNode on a USB serial port.
+page: https://github.com/kernelorg/mikrotik-reticulum
+category: networking
+icon: https://reticulum.network/gfx/reticulum_logo_512.png
+default-credentials: ""
+auto-update: false
+supported-archs:
+  - arm64
+  - arm
+  - x86
+
+services:
+  reticulum:
+    image: ghcr.io/kernelorg/mikrotik-reticulum:{{version}}
+    container_name: reticulum
+    restart: unless-stopped
+    ports:
+      - 4242:4242:rns
+    environment:
+      # Точки входа host:port через пробел (не через запятую).
+      # Каталог: https://directory.rns.recipes/ , карта: https://rmap.world/
+      RNS_PEERS: "188.166.83.139:4242 193.26.158.230:4965 202.61.243.41:4965"
+      # TCP-сервер для клиентов из LAN (Sideband, MeshChat), 0 = выключить
+      RNS_LISTEN_PORT: "4242"
+      RNS_TRANSPORT: "yes"
+      # Узнавать о новых точках входа из сети и сколько из них подключать
+      RNS_DISCOVER: "no"
+      RNS_AUTOCONNECT: "0"
+      RNS_LOGLEVEL: "4"
+      # 1 = LXMF propagation node: хранит сообщения для тех, кто офлайн
+      LXMD_PROPAGATION: "0"
+      # LoRa через RNode: последовательный порт (передайте его в devices) и частота в Гц
+      RNS_RNODE_PORT: ""
+      RNS_RNODE_FREQUENCY: ""
+      RNS_RNODE_BANDWIDTH: "125000"
+      RNS_RNODE_TXPOWER: "7"
+      RNS_RNODE_SF: "8"
+      RNS_RNODE_CR: "5"
+    volumes:
+      # Конфиг, идентичность транспортного узла, таблицы путей.
+      - data:/var/lib/reticulum

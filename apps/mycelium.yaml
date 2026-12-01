@@ -1,0 +1,37 @@
+# Приложение: Mycelium, IPv6-оверлей от ThreeFold (kernelorg/mikrotik-mycelium).
+# Плейсхолдер {{version}} заменяется скриптом scripts/build.py на тег
+# последнего релиза kernelorg/mikrotik-mycelium (см. sources.yaml).
+name: mycelium
+descr: Mycelium end-to-end encrypted IPv6 overlay network node (ThreeFold). Gets a stable 400::/7 address and a /64 subnet from its key (kept in the data volume). Peers are set in MYCELIUM_PEERS (space-separated). TCP and QUIC on 9651 for inbound peers.
+page: https://github.com/kernelorg/mikrotik-mycelium
+category: networking
+icon: https://github.com/threefoldtech.png
+default-credentials: ""
+auto-update: false
+supported-archs:
+  - arm64
+  - arm
+  - x86
+
+services:
+  mycelium:
+    image: ghcr.io/kernelorg/mikrotik-mycelium:{{version}}
+    container_name: mycelium
+    restart: unless-stopped
+    ports:
+      - 9651:9651:mycelium-tcp
+      - 9651:9651/udp:mycelium-quic
+    environment:
+      # Пиры через пробел (не через запятую). Публичные узлы ThreeFold в Европе,
+      # полный список: https://github.com/threefoldtech/mycelium#hosted-public-nodes-v06x
+      MYCELIUM_PEERS: "tcp://65.109.18.113:9651 quic://65.21.231.58:9651 tcp://136.243.47.186:9651 quic://188.40.132.242:9651"
+      # 1 = включить IPv6 forwarding и вернуть подсеть /64 узла к роутеру
+      MYCELIUM_IPV6_FORWARDING: "1"
+      MYCELIUM_TCP_PORT: "9651"
+      MYCELIUM_QUIC_PORT: "9651"
+      MYCELIUM_PEER_DISCOVERY: "0"
+      MYCELIUM_DEBUG: "0"
+      MYCELIUM_ARGS: ""
+    volumes:
+      # priv_key.bin: ключ узла, от него зависит адрес. Не удаляйте том.
+      - data:/var/lib/mycelium

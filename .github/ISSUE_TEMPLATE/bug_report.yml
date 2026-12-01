@@ -1,0 +1,37 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: routeros
+    attributes:
+      label: RouterOS version and board
+      placeholder: 7.24.7, RB5009UPr+S+
+    validations:
+      required: true
+  - type: input
+    id: image
+    attributes:
+      label: Image tag or app version
+      placeholder: ghcr.io/kernelorg/mikrotik-apps:0.0.0
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed through
+      options:
+        - /app (app store)
+        - /container (manual)
+        - other
+  - type: textarea
+    id: log
+    attributes:
+      label: Container log
+      description: /log/print where topics~"container" — remove keys and passwords.
+      render: text

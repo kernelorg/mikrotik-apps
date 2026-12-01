@@ -142,3 +142,81 @@
         - source: yggdrasil_conf
           target: /etc/yggdrasil/yggdrasil.conf
           mode: 0644
+
+- name: mycelium
+  descr: Mycelium end-to-end encrypted IPv6 overlay network node (ThreeFold). Gets a stable 400::/7 address and a /64 subnet from its key (kept in the data volume). Peers are set in MYCELIUM_PEERS (space-separated). TCP and QUIC on 9651 for inbound peers.
+  page: https://github.com/kernelorg/mikrotik-mycelium
+  category: networking
+  icon: https://github.com/threefoldtech.png
+  default-credentials: ""
+  auto-update: false
+  supported-archs:
+    - arm64
+    - arm
+    - x86
+
+  services:
+    mycelium:
+      image: ghcr.io/kernelorg/mikrotik-mycelium:0.7.10
+      container_name: mycelium
+      restart: unless-stopped
+      ports:
+        - 9651:9651:mycelium-tcp
+        - 9651:9651/udp:mycelium-quic
+      environment:
+        # Пиры через пробел (не через запятую). Публичные узлы ThreeFold в Европе,
+        # полный список: https://github.com/threefoldtech/mycelium#hosted-public-nodes-v06x
+        MYCELIUM_PEERS: "tcp://65.109.18.113:9651 quic://65.21.231.58:9651 tcp://136.243.47.186:9651 quic://188.40.132.242:9651"
+        # 1 = включить IPv6 forwarding и вернуть подсеть /64 узла к роутеру
+        MYCELIUM_IPV6_FORWARDING: "1"
+        MYCELIUM_TCP_PORT: "9651"
+        MYCELIUM_QUIC_PORT: "9651"
+        MYCELIUM_PEER_DISCOVERY: "0"
+        MYCELIUM_DEBUG: "0"
+        MYCELIUM_ARGS: ""
+      volumes:
+        # priv_key.bin: ключ узла, от него зависит адрес. Не удаляйте том.
+        - data:/var/lib/mycelium
+
+- name: reticulum
+  descr: Reticulum Network Stack transport node (rnsd) with optional LXMF propagation node (lxmd). Connects to public TCP entry points from RNS_PEERS and accepts LAN clients (Sideband, MeshChat, Nomad Network) on TCP 4242. Optional LoRa via RNode on a USB serial port.
+  page: https://github.com/kernelorg/mikrotik-reticulum
+  category: networking
+  icon: https://reticulum.network/gfx/reticulum_logo_512.png
+  default-credentials: ""
+  auto-update: false
+  supported-archs:
+    - arm64
+    - arm
+    - x86
+
+  services:
+    reticulum:
+      image: ghcr.io/kernelorg/mikrotik-reticulum:1.6.1
+      container_name: reticulum
+      restart: unless-stopped
+      ports:
+        - 4242:4242:rns
+      environment:
+        # Точки входа host:port через пробел (не через запятую).
+        # Каталог: https://directory.rns.recipes/ , карта: https://rmap.world/
+        RNS_PEERS: "188.166.83.139:4242 193.26.158.230:4965 202.61.243.41:4965"
+        # TCP-сервер для клиентов из LAN (Sideband, MeshChat), 0 = выключить
+        RNS_LISTEN_PORT: "4242"
+        RNS_TRANSPORT: "yes"
+        # Узнавать о новых точках входа из сети и сколько из них подключать
+        RNS_DISCOVER: "no"
+        RNS_AUTOCONNECT: "0"
+        RNS_LOGLEVEL: "4"
+        # 1 = LXMF propagation node: хранит сообщения для тех, кто офлайн
+        LXMD_PROPAGATION: "0"
+        # LoRa через RNode: последовательный порт (передайте его в devices) и частота в Гц
+        RNS_RNODE_PORT: ""
+        RNS_RNODE_FREQUENCY: ""
+        RNS_RNODE_BANDWIDTH: "125000"
+        RNS_RNODE_TXPOWER: "7"
+        RNS_RNODE_SF: "8"
+        RNS_RNODE_CR: "5"
+      volumes:
+        # Конфиг, идентичность транспортного узла, таблицы путей.
+        - data:/var/lib/reticulum
