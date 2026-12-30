@@ -1,0 +1,53 @@
+# Приложение: Caddy с проверкой паролей по RADIUS (kernelorg/caddy-radius).
+# Плейсхолдер {{version}} заменяется скриптом scripts/build.py на тег
+# последнего релиза (см. sources.yaml).
+name: caddy-radius
+descr: Caddy web server with HTTP Basic authentication against RADIUS (MikroTik User Manager, FreeRADIUS). Serves files from the site volume on port 8088 to users whose RADIUS reply carries the Filter-Id from RADIUS_FILTER_ID. Set RADIUS_SERVER and RADIUS_SECRET before start.
+page: https://github.com/kernelorg/caddy-radius
+category: networking
+icon: https://caddyserver.com/resources/images/favicon.png
+default-credentials: ""
+auto-update: false
+supported-archs:
+  - arm64
+  - x86
+
+configs:
+  # Все параметры radius_auth: https://github.com/kernelorg/caddy-radius
+  caddyfile:
+    content: |
+      :80 {
+        radius_auth {
+          server {env.RADIUS_SERVER}
+          secret {env.RADIUS_SECRET}
+          require_filter_id {env.RADIUS_FILTER_ID}
+          nas_identifier caddy-radius
+        }
+        root * /srv
+        file_server browse
+        log
+      }
+
+services:
+  caddy:
+    image: ghcr.io/kernelorg/caddy-radius:{{version}}
+    container_name: caddy-radius
+    restart: unless-stopped
+    ports:
+      - 8088:80:web
+    environment:
+      # Адрес и порт RADIUS-сервера (MikroTik User Manager слушает 1812/udp).
+      RADIUS_SERVER: "192.168.88.1:1812"
+      # Общий секрет, такой же, как в /user-manager/router
+      RADIUS_SECRET: "changeme"
+      # Пускать только тех, кому RADIUS вернул этот Filter-Id
+      RADIUS_FILTER_ID: "web"
+    volumes:
+      # site: файлы сайта, data: сертификаты Caddy, config: его состояние.
+      - site:/srv
+      - data:/data
+      - config:/config
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+        mode: 0644

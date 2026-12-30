@@ -27,3 +27,8 @@ apps:
     image: ghcr.io/kernelorg/mikrotik-reticulum
     tag: "{version}"
     archs: [arm64, armv7, amd64]
+  - file: apps/caddy-radius.yaml
+    release: kernelorg/caddy-radius
+    image: ghcr.io/kernelorg/caddy-radius
+    tag: "{version}"
+    archs: [arm64, amd64]
