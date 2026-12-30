@@ -2,7 +2,7 @@
 # Плейсхолдер {{version}} заменяется скриптом scripts/build.py на тег
 # последнего релиза (см. sources.yaml).
 name: caddy-radius
-descr: Caddy web server with HTTP Basic authentication against RADIUS (MikroTik User Manager, FreeRADIUS). Serves files from the site volume on port 8088 to users whose RADIUS reply carries the Filter-Id from RADIUS_FILTER_ID. Set RADIUS_SERVER and RADIUS_SECRET before start.
+descr: Caddy web server with HTTP Basic authentication against RADIUS (MikroTik User Manager, FreeRADIUS). Serves files from the site volume on port 80 of its own LAN address to users whose RADIUS reply carries the Filter-Id from RADIUS_FILTER_ID. Set RADIUS_SERVER and RADIUS_SECRET before start.
 page: https://github.com/kernelorg/caddy-radius
 category: networking
 icon: https://caddyserver.com/resources/images/favicon.png
@@ -28,13 +28,20 @@ configs:
         log
       }
 
+# Контейнер в мосте LAN со своим адресом от DHCP, без NAT: Caddy сам занимает
+# любые порты, а RADIUS-сервер видит адрес контейнера.
+networks:
+  default:
+    name: lan
+    external: true
+
 services:
   caddy:
     image: ghcr.io/kernelorg/caddy-radius:{{version}}
     container_name: caddy-radius
     restart: unless-stopped
     ports:
-      - 8088:80:web
+      - 80:80:web
     environment:
       # Адрес и порт RADIUS-сервера (MikroTik User Manager слушает 1812/udp).
       RADIUS_SERVER: "192.168.88.1:1812"

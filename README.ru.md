@@ -17,7 +17,7 @@
 | [yggdrasil](https://github.com/kernelorg/mikrotik-yggdrasil) | arm64, arm, x86 | 9001/tcp (входящие пиры, выкл.) | `YGG_PEERS` (заданы) |
 | [mycelium](https://github.com/kernelorg/mikrotik-mycelium) | arm64, arm, x86 | 9651/tcp, 9651/udp | `MYCELIUM_PEERS` (заданы) |
 | [reticulum](https://github.com/kernelorg/mikrotik-reticulum) | arm64, arm, x86 | 4242/tcp (клиенты LAN) | `RNS_PEERS` (заданы) |
-| [caddy-radius](https://github.com/kernelorg/caddy-radius) | arm64, x86 | 8088/tcp (HTTP) | `RADIUS_SERVER`, `RADIUS_SECRET` |
+| [caddy-radius](https://github.com/kernelorg/caddy-radius) | arm64, x86 | 80/tcp (HTTP), свой адрес в LAN | `RADIUS_SERVER`, `RADIUS_SECRET` |
 
 Переменные окружения установленного приложения:
 

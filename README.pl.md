@@ -17,7 +17,7 @@ Własny sklep z aplikacjami dla menu `/app` w RouterOS (RouterOS 7.22+, pakiet
 | [yggdrasil](https://github.com/kernelorg/mikrotik-yggdrasil) | arm64, arm, x86 | 9001/tcp (peery przychodzące, wył.) | `YGG_PEERS` (ustawione) |
 | [mycelium](https://github.com/kernelorg/mikrotik-mycelium) | arm64, arm, x86 | 9651/tcp, 9651/udp | `MYCELIUM_PEERS` (ustawione) |
 | [reticulum](https://github.com/kernelorg/mikrotik-reticulum) | arm64, arm, x86 | 4242/tcp (klienci LAN) | `RNS_PEERS` (ustawione) |
-| [caddy-radius](https://github.com/kernelorg/caddy-radius) | arm64, x86 | 8088/tcp (HTTP) | `RADIUS_SERVER`, `RADIUS_SECRET` |
+| [caddy-radius](https://github.com/kernelorg/caddy-radius) | arm64, x86 | 80/tcp (HTTP), własny adres w LAN | `RADIUS_SERVER`, `RADIUS_SECRET` |
 
 Zmienne środowiskowe zainstalowanej aplikacji:
 

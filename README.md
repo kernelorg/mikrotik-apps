@@ -17,7 +17,7 @@ containers enabled in `/system/device-mode`).
 | [yggdrasil](https://github.com/kernelorg/mikrotik-yggdrasil) | arm64, arm, x86 | 9001/tcp (inbound peers, off) | `YGG_PEERS` (preset) |
 | [mycelium](https://github.com/kernelorg/mikrotik-mycelium) | arm64, arm, x86 | 9651/tcp, 9651/udp | `MYCELIUM_PEERS` (preset) |
 | [reticulum](https://github.com/kernelorg/mikrotik-reticulum) | arm64, arm, x86 | 4242/tcp (LAN clients) | `RNS_PEERS` (preset) |
-| [caddy-radius](https://github.com/kernelorg/caddy-radius) | arm64, x86 | 8088/tcp (HTTP) | `RADIUS_SERVER`, `RADIUS_SECRET` |
+| [caddy-radius](https://github.com/kernelorg/caddy-radius) | arm64, x86 | 80/tcp (HTTP), own LAN address | `RADIUS_SERVER`, `RADIUS_SECRET` |
 
 Environment variables of an installed app:
 
